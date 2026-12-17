@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Мамочка 💚</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* 🎬 Видео на фоне */
+  .bg-video {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: -2;
+  }
+  /* затемнение, чтобы текст читался */
+  .bg-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(255, 240, 245, 0.55);
+    z-index: -1;
+  }
+
+  .slide {
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 24px;
+    padding: 45px 28px;
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.15);
+    backdrop-filter: blur(6px);
+  }
+
+  /* 🎞️ Сочный переход слайда */
+  .slide.enter {
+    animation: slideIn .55s cubic-bezier(.22, 1, .36, 1);
+  }
+  @keyframes slideIn {
+    0%   { opacity: 0; transform: translateY(30px) scale(.94); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .emoji {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 25px;
+    color: #d6336c;
+    margin-bottom: 22px;
+  }
+  .words {
+    text-align: left;
+    margin-bottom: 30px;
+  }
+  .words li {
+    font-size: 18px;
+    line-height: 1.55;
+    color: #444;
+    margin-bottom: 14px;
+    list-style: none;
+    padding-left: 28px;
+    position: relative;
+  }
+  .words li::before {
+    content: "💚";
+    position: absolute;
+    left: 0;
+  }
+  p {
+    font-size: 19px;
+    line-height: 1.6;
+    color: #444;
+    margin-bottom: 30px;
+  }
+  button {
+    background: #d6336c;
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 32px;
+    font-size: 17px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(214,51,108,.35); }
+  button:active { transform: scale(.96); }
+  button:disabled {
+    opacity: .65;
+    cursor: default;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* 💗 Летящие сердечки */
+  .heart {
+    position: fixed;
+    pointer-events: none;
+    font-size: 28px;
+    z-index: 100;
+    animation: floatHeart 1.6s ease-out forwards;
+  }
+  @keyframes floatHeart {
+    0%   { opacity: 1; transform: translate(0, 0) scale(.8) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.8) rotate(var(--rot)); }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 🎬 ЗАМЕНИ src НА СВОЁ ВИДЕО -->
+  <video class="bg-video" autoplay loop muted playsinline>
+    <source src="bg.mp4" type="video/mp4">
+  </video>
+  <div class="bg-overlay"></div>
+
+  <div class="slide" id="slide"></div>
+
+<script>
+const slides = [
+  {
+    emoji: "🙂",
+    title: "Мамочка, улыбнись!",
+    text: "Ты самая красивая, когда улыбаешься. Улыбнись, пожалуйста, я очень сильно тебя люблю и хочу поднять тебе настроение! 💚"
+  },
+  {
+    emoji: "💚",
+    title: "Все что здесь написано это про тебя 🌹",
+    words: [
+      "Ты - самый дорогой человек в моей жизни.",
+      "Спасибо, что ты всегда рядом.",
+      "Твоя забота согревает даже в холодный день.",
+      "Ты самая добрая и мудрая.",
+      "Я очень тебя люблю. Просто так."
+    ]
+  },
+  {
+    emoji: "🤗",
+    title: "Обнимаю",
+    text: "Крепко тебя обнимаю и целую в щечку. Всё будет хорошо, я рядом."
+  },
+  {
+    emoji: "☕",
+    title: "Сделай паузу",
+    text: "Налей себе чай или кофе, сядь удобнее и просто отдохни. Ты заслужила минутку покоя. Зайка моя!"
+  },
+  {
+    emoji: "🌟",
+    title: "Ты справишься",
+    text: "Плохое настроение - это облако. Оно уйдёт, а ты останешься. Сильная и любимая. Типуська моя!"
+  },
+  {
+    emoji: "💐",
+    title: "Ты - лучшая",
+    text: "Я не знаю никого, кто был бы так же добр, терпелив и заботлив, как ты. Ты - лучшая мама на свете."
+  },
+  {
+    emoji: "🎶",
+    title: "Вспомни хорошее",
+    text: "Помнишь, как мы смеялись до слёз? Такие моменты всегда с тобой, их никто не заберёт. Я очень люблю тебя!"
+  },
+  {
+    emoji: "🍰",
+    title: "Маленькая радость",
+    text: "Разреши себе сегодня что-то вкусное или приятное. Ты это заслужила. Я разрешаю, ты себе тоже разреши!"
+  },
+  {
+    emoji: "🌤️",
+    title: "Всё пройдёт",
+    text: "Грусть не навсегда. Как дождь за окном - пошёл и кончился, а потом снова солнце. Такое же яркое и лучезарное как ты ❤️"
+  },
+  {
+    emoji: "❤️",
+    title: "Просто так",
+    text: "Я тебя очень люблю. Ты - мой самый главный человек. Спасибо, что ты есть 💚, мне очень повезло, что у меня такая добрая, умелая, обоятельная и привлекательная мамочка !!! Но это еще не все, к тебе можно столько положительных прилагательных подобрать, что страница не поместица в телефон, даже при зазмере текста 0000000000000000000000000000000000.1 ❤️‍🔥"
+  }
+];
+
+let current = 0;
+const slideEl = document.getElementById('slide');
+
+function render() {
+  const s = slides[current];
+  const isLast = current === slides.length - 1;
+
+  let buttonHTML;
+  if (isLast) {
+    buttonHTML = `<button disabled>Это всё 💚</button>`;
+  } else {
+    buttonHTML = `<button onclick="next()">Поднять настроение</button>`;
+  }
+
+  if (s.words) {
+    slideEl.innerHTML = `
+      <span class="emoji">${s.emoji}</span>
+      <h1>${s.title}</h1>
+      <ul class="words">${s.words.map(w => `<li>${w}</li>`).join('')}</ul>
+      ${buttonHTML}
+    `;
+  } else {
+    slideEl.innerHTML = `
+      <span class="emoji">${s.emoji}</span>
+      <h1>${s.title}</h1>
+      <p>${s.text}</p>
+      ${buttonHTML}
+    `;
+  }
+
+  slideEl.classList.remove('enter');
+  void slideEl.offsetWidth;
+  slideEl.classList.add('enter');
+}
+
+function next() {
+  if (current < slides.length - 1) {
+    current++;
+    render();
+    spawnHearts();
+  }
+}
+
+// 💗 Взрыв сердечек по всему экрану
+function spawnHearts() {
+  // на всякий случай убираем старые
+  document.querySelectorAll('.heart').forEach(h => h.remove());
+
+  const emojis = ["💗", "💖", "💘", "💝", "💚", "❤️", "💕", "😘", "❤️‍🔥", "🩵", "🧡", "🩷", "🌹", "😍"];
+  for (let i = 0; i < 111; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+
+    h.style.left = (Math.random() * 100) + '%';
+    h.style.top  = (Math.random() * 100) + '%';
+
+    h.style.setProperty('--dx', (Math.random() * 500 - 250) + 'px');
+    h.style.setProperty('--dy', (Math.random() * 500 - 250) + 'px');
+    h.style.setProperty('--rot', (Math.random() * 360 - 180) + 'deg');
+    h.style.fontSize = (18 + Math.random() * 26) + 'px';
+
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1700);
+  }
+}
+
+render();
+</script>
+</body>
+</html>
